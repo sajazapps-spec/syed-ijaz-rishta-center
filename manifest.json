@@ -1,0 +1,19 @@
+{
+  "name": "سید اعجاز رشتہ سینٹر",
+  "short_name": "رشتہ سینٹر",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ur",
+  "background_color": "#ffffff",
+  "theme_color": "#0b6b3a",
+  "icons": [
+    {
+      "src": "IMG_20220409_121401_800.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
