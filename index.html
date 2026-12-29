@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سید اعجاز رشتہ سینٹر</title>
+<style>
+body{font-family:sans-serif;background:#f5f5f5;margin:0;padding:16px}
+.box{max-width:700px;margin:auto;background:#fff;padding:20px;border-radius:12px}
+h1{text-align:center}
+label{display:block;margin-top:14px;font-weight:bold}
+input,select,textarea{width:100%;padding:12px;margin-top:6px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:16px}
+button{width:100%;padding:14px;margin-top:18px;border:0;border-radius:8px;background:#0a7a42;color:#fff;font-size:18px}
+.card{border:1px solid #ddd;border-radius:10px;padding:14px;margin-top:14px}
+.msg{text-align:center;margin-top:14px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>سید اعجاز رشتہ سینٹر</h1>
+
+<div id="verifyBox">
+<label>موبائل نمبر</label>
+<input id="mobile" inputmode="tel" placeholder="03xxxxxxxxx">
+<label>رجسٹریشن نمبر</label>
+<input id="reg" placeholder="R01">
+<button onclick="verify()">فارم کھولیں</button>
+</div>
+
+<form id="formBox" style="display:none"></form>
+<div class="msg" id="msg"></div>
+
+<h2 style="text-align:center;margin-top:36px">لائیو پروفائل</h2>
+<div id="list">لوڈ ہو رہا ہے...</div>
+</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyQ7DErWeTmngrRSXP0fVA1mSZY6KFoGA1mUd4969zYJ1S0C0ItMi4OxVfzJAopHKsF/exec';
+let myMobile = '', myReg = '';
+
+const FIELDS = [
+['H','سرپرست کا نام','text'],
+['I','سرپرست کا واٹس ایپ نمبر','tel'],
+['J','گھر کا مکمل پتہ','textarea'],
+['L','جنس','select',['لڑکا','لڑکی']],
+['M','ازدواجی حیثیت','select',['کنوارہ','طلاق یافتہ','بیوہ / رنڈوا','پہلے سے شادی شدہ']],
+['N','شادی کی ترتیب','select',['پہلی','دوسری','تیسری','چوتھی','پانچویں']],
+['O','اولاد کی تعداد اور تفصیل','text'],
+['P','عمر','number'],
+['Q','قد','text'],
+['R','رنگت','text'],
+['S','جسمانی صحت / معذوری','text'],
+['T','مادری زبان','text'],
+['U','دینی تعلیم','text'],
+['V','دنیوی تعلیم','text'],
+['W','روزگار کی نوعیت','select',['سرکاری ملازمت','پرائیویٹ ملازمت','ذاتی کاروبار','گھریلو خاتون / طالب علم','فی الحال بے روزگار']],
+['X','ماہانہ آمدنی','text'],
+['Y','ذات','text'],
+['Z','مسلک','text'],
+['AA','شہر','text'],
+['AB','گھر کی نوعیت','select',['ذاتی','کرائے کا']],
+['AC','والد کی کیفیت','select',['حیات ہیں','وفات پا چکے ہیں']],
+['AD','والدہ کی کیفیت','select',['حیات ہیں','وفات پا چکی ہیں']],
+['AE','کل بھائی','number'],
+['AF','غیر شادی شدہ بھائی','number'],
+['AG','کل بہنیں','number'],
+['AH','غیر شادی شدہ بہنیں','number'],
+['AI','شادی کب کرنی ہے','text'],
+['AJ','کس شہر سے رشتہ مطلوب ہے','text'],
+['AK','مطلوبہ رشتے کی شرائط','textarea']
+];
+const PUBLIC = FIELDS.slice(3);
+
+async function api(data){
+  const r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(data)});
+  return r.json();
+}
+
+async function verify(){
+  myMobile = document.getElementById('mobile').value.trim();
+  myReg = document.getElementById('reg').value.trim().toUpperCase();
+  msg('چیک ہو رہا ہے...');
+  const r = await api({action:'verify',mobile:myMobile,reg:myReg});
+  if(!r.ok){ msg(r.error); return; }
+  msg('');
+  document.getElementById('verifyBox').style.display='none';
+  buildForm();
+}
+
+function buildForm(){
+  const form = document.getElementById('formBox');
+  form.innerHTML = '';
+  FIELDS.forEach(f=>{
+    const label=document.createElement('label'); label.textContent=f[1]; form.appendChild(label);
+    let el;
+    if(f[2]==='select'){
+      el=document.createElement('select');
+      el.innerHTML='<option value="">منتخب کریں</option>'+f[3].map(o=>`<option>${o}</option>`).join('');
+    } else if(f[2]==='textarea'){
+      el=document.createElement('textarea');
+    } else {
+      el=document.createElement('input'); el.type=f[2];
+    }
+    el.id='f_'+f[0]; form.appendChild(el);
+  });
+  const btn=document.createElement('button');
+  btn.type='submit'; btn.textContent='فارم سبمٹ کریں';
+  form.appendChild(btn);
+  form.style.display='block';
+  form.onsubmit = submitForm;
+}
+
+async function submitForm(e){
+  e.preventDefault();
+  const fields={};
+  FIELDS.forEach(f=>fields[f[0]]=document.getElementById('f_'+f[0]).value.trim());
+  msg('سبمٹ ہو رہا ہے...');
+  const r = await api({action:'submit',mobile:myMobile,reg:myReg,fields:fields});
+  msg(r.ok ? 'فارم سبمٹ ہو گیا۔ شکریہ۔' : r.error);
+  if(r.ok) document.getElementById('formBox').style.display='none';
+}
+
+async function loadList(){
+  const r = await api({action:'list'});
+  const box=document.getElementById('list');
+  if(!r.ok || !r.profiles.length){ box.textContent='ابھی کوئی پروفائل لائیو نہیں ہے۔'; return; }
+  box.innerHTML='';
+  r.profiles.forEach(p=>{
+    const card=document.createElement('div'); card.className='card';
+    let html='<b>فارم نمبر: '+p[0]+'</b>';
+    PUBLIC.forEach((f,i)=>{ if(p[i+1]) html+='<div>'+f[1]+': '+p[i+1]+'</div>'; });
+    card.innerHTML=html; box.appendChild(card);
+  });
+}
+
+function msg(t){ document.getElementById('msg').textContent=t; }
+loadList();
+</script>
+</body>
+</html>
