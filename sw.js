@@ -1,4 +1,4 @@
-const CACHE = 'rishta-v1';
+const CACHE = 'rishta-v2';
 const FILES = ['./','./index.html','./manifest.json','./IMG_20220409_121401_800.png'];
 
 self.addEventListener('install', e => {
